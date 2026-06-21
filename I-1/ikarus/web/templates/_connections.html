@@ -1,0 +1,19 @@
+<section class="connections">
+  <h2>MCPs conectados</h2>
+  <ul>
+    {% for c in connections %}
+      <li>
+        <strong>{{ c.server_id }}</strong> — <code>{{ c.command }} {{ c.args|join(" ") }}</code>
+        {% if c.key_set %}<span class="badge ok">key configurado</span>
+        {% else %}<span class="badge warn">sin key</span>{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+  <form method="post" action="/connections">
+    <input name="server_id" placeholder="id (p. ej. gmail)" required>
+    <input name="command" placeholder="comando (p. ej. npx)" required>
+    <input name="args" placeholder="args separados por espacio">
+    <input name="api_key" type="password" placeholder="API key (write-only)">
+    <button type="submit">Conectar</button>
+  </form>
+</section>

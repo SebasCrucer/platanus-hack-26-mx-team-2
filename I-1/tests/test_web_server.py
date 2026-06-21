@@ -6,6 +6,11 @@ from ikarus.web.server import create_app
 client = TestClient(create_app())
 
 
+def _test_fernet_key():
+    from ikarus.persist.secrets import generate_key
+    return generate_key()
+
+
 @pytest.fixture(autouse=True)
 def _reset_runtime():
     """The provider override is a process-global; isolate it per test."""
@@ -190,3 +195,19 @@ def test_send_test_is_mock_safe_by_default():
     r = client.post("/send-test")
     assert r.status_code == 200
     assert "resend" in r.text.lower()  # tells the user how to enable real sends
+
+
+def test_connections_page_lists_without_key(monkeypatch, tmp_path):
+    monkeypatch.setenv("IKARUS_SECRET_KEY", _test_fernet_key())
+    monkeypatch.setenv("IKARUS_DB_PATH", str(tmp_path / "t.db"))
+    from ikarus.web.server import create_app
+    from fastapi.testclient import TestClient
+    client = TestClient(create_app())
+    client.post("/connections", data={
+        "server_id": "gmail", "command": "npx",
+        "args": "-y gmail-mcp", "api_key": "SECRET"})
+    page = client.get("/connections")
+    assert page.status_code == 200
+    assert "gmail" in page.text
+    assert "SECRET" not in page.text          # key never echoed
+    assert "configurado" in page.text.lower() or "key_set" in page.text.lower()
