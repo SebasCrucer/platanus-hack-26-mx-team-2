@@ -2,7 +2,7 @@
 SecurityPolicy protocol so it drops into the evaluator. No matching rule ->
 safe default (deny-by-default on any UNTRUSTED arg)."""
 from typing import Mapping
-from ikarus.labels import Tainted, Trust
+from ikarus.labels import Tainted
 from ikarus.policy import Decision, DenyUntrustedArgsPolicy
 from ikarus.policies.model import PolicyRule, Requirement
 from ikarus.tools.registry import ToolRegistry
@@ -20,13 +20,6 @@ class DeclarativePolicy:
             return self._default.evaluate(tool, args, registry)
         if rule.requirement is Requirement.ANY:
             return Decision(True, f"allowed: rule for {tool} permits any provenance")
-        for name in rule.sensitive_args:
-            tainted = args.get(name)
-            if tainted is None:
-                return Decision(False, f"missing arg '{name}' for {tool}")
-            if tainted.provenance.trust is Trust.UNTRUSTED:
-                return Decision(
-                    False,
-                    f"BLOCKED: arg '{name}' of {tool} is UNTRUSTED "
-                    f"(rule requires trusted; provenance: {tainted.provenance.source})")
-        return Decision(True, f"allowed: sensitive args of {tool} are TRUSTED")
+        # TRUSTED: never weaker than deny-by-default — block if ANY arg is UNTRUSTED
+        # (protects body/content, not just the named sensitive args).
+        return self._default.evaluate(tool, args, registry)
