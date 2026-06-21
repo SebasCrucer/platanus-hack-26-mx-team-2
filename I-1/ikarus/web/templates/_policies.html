@@ -1,0 +1,20 @@
+<section class="policies">
+  <h2>Políticas</h2>
+  <table>
+    <tr><th>Tool</th><th>Args sensibles</th><th>Requisito</th></tr>
+    {% for r in rules %}
+      <tr><td><code>{{ r.tool }}</code></td>
+          <td>{{ r.sensitive_args|join(", ") }}</td>
+          <td>{{ r.requirement }}</td></tr>
+    {% endfor %}
+  </table>
+  <form method="post" action="/policies">
+    <input name="tool" placeholder="tool (p. ej. gmail.send)" required>
+    <input name="sensitive_args" placeholder="args sensibles (coma)">
+    <select name="requirement">
+      <option value="trusted">trusted (default seguro)</option>
+      <option value="any">any</option>
+    </select>
+    <button type="submit">Guardar regla</button>
+  </form>
+</section>

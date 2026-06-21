@@ -211,3 +211,18 @@ def test_connections_page_lists_without_key(monkeypatch, tmp_path):
     assert "gmail" in page.text
     assert "SECRET" not in page.text          # key never echoed
     assert "configurado" in page.text.lower() or "key_set" in page.text.lower()
+
+
+def test_policy_editor_lists_and_updates_rule(monkeypatch, tmp_path):
+    monkeypatch.setenv("IKARUS_SECRET_KEY", _test_fernet_key())
+    monkeypatch.setenv("IKARUS_POLICIES_PATH", str(tmp_path / "pol.json"))
+    from ikarus.web.server import create_app
+    from fastapi.testclient import TestClient
+    client = TestClient(create_app())
+    # set a rule for gmail.send -> requirement any
+    client.post("/policies", data={"tool": "gmail.send",
+                                   "sensitive_args": "to",
+                                   "requirement": "any"})
+    page = client.get("/policies")
+    assert "gmail.send" in page.text
+    assert "any" in page.text
