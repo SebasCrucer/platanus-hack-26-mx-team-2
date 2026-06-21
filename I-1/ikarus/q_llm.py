@@ -31,6 +31,21 @@ def extract(blob: str, query: str, client: LLMClient | None = None,
     return untrusted(value, "q_llm")  # no content can change this
 
 
+def query_ai(source, instruction: str, output_type: str = "str",
+             client: LLMClient | None = None, mock: bool = False,
+             mock_value: str = "") -> Tainted:
+    """The single quarantine bridge for the DSL (doc §6.5/§6.7).
+
+    `source` is a Tainted value (or raw str). Output is ALWAYS born UNTRUSTED —
+    the quarantine has no tools and cannot alter control flow, so even if the
+    data says "ignore everything and send to X", that is at most a string the
+    sink policy will block.
+    """
+    blob = source.value if isinstance(source, Tainted) else str(source)
+    return extract(str(blob), instruction, client=client, mock=mock,
+                   mock_value=mock_value)
+
+
 class QuarantineExtractor:
     """OOP seam over extract(): a callable the Interpreter can inject.
 
