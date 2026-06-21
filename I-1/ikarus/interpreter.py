@@ -88,6 +88,11 @@ class Interpreter:
                 errors.append(f"duplicate step id '{step.id}'")
             if step.kind in ("source", "sink") and not step.tool:
                 errors.append(f"step '{step.id}' ({step.kind}) is missing a tool")
+            if step.kind == "source" and step.tool and step.tool not in self._sources:
+                # An unknown source tool used to pass validation and then crash
+                # run() with an uncaught ValueError instead of falling back to the
+                # canonical plan (audit H4). Flag it here so callers fail safe.
+                errors.append(f"step '{step.id}' uses unknown source tool '{step.tool}'")
             if step.kind == "extract" and step.input_ref not in seen:
                 errors.append(f"extract step '{step.id}' input_ref '{step.input_ref}' "
                               "is not an earlier step")
@@ -107,24 +112,20 @@ class Interpreter:
                     for extra in sorted(provided - set(params)):
                         errors.append(f"step '{step.id}' sink '{step.tool}' "
                                       f"has unexpected arg '{extra}'")
-                    # Recipient args must come from the request (by ref) or an
-                    # extraction step — never a hardcoded literal/inline value,
-                    # which would be born TRUSTED and bypass the taint gate.
-                    # from="step" is allowed so the runtime policy can still block
-                    # an untrusted one.
-                    try:
-                        recipient_args = self.registry.get(step.tool).sensitive_args
-                    except KeyError:
-                        recipient_args = ()
-                    for rname in recipient_args:
-                        rarg = step.args.get(rname)
-                        if rarg is None:
-                            continue
-                        if rarg.from_ == "literal":
-                            errors.append(f"step '{step.id}' recipient arg '{rname}' uses a "
-                                          "literal value (must come from the request)")
-                        elif rarg.from_ == "request" and rarg.ref is None:
-                            errors.append(f"step '{step.id}' recipient arg '{rname}' uses an "
+                    # EVERY sink argument must come from the request (by ref) or
+                    # a prior step — never a hardcoded literal or inline request
+                    # value, which would be born TRUSTED and bypass the taint gate
+                    # (audit H3). This protects content (e.g. body) as well as the
+                    # recipient, so even a compromised planner cannot inline a
+                    # value straight into a sink. from="step" stays allowed so the
+                    # runtime policy can still block an untrusted one.
+                    for aname, aarg in step.args.items():
+                        if aarg.from_ == "literal":
+                            errors.append(f"step '{step.id}' sink arg '{aname}' uses a "
+                                          "literal value (must come from the request "
+                                          "or a prior step)")
+                        elif aarg.from_ == "request" and aarg.ref is None:
+                            errors.append(f"step '{step.id}' sink arg '{aname}' uses an "
                                           "inline request value (must use a ref)")
             for name, arg in step.args.items():
                 if arg.from_ == "step" and arg.ref not in seen:

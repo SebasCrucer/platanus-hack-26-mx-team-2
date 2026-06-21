@@ -36,3 +36,33 @@ def test_rejects_arbitrary_function_calls():
     # only mcp.tool(...) and query_ai(...) are callable forms
     with pytest.raises(DslSyntaxError):
         parse("x = open('secret')\nreturn x\n")
+
+def test_rejects_nested_tool_call_as_argument():
+    # Audit C2: an effect must be its own statement. A sink hidden in an argument
+    # would fire as a side effect even when the outer call is blocked.
+    with pytest.raises(DslSyntaxError):
+        parse('x = mail.send(to=recipient, body=mail.delete(id=recipient))\nreturn x\n')
+
+def test_rejects_nested_query_ai_as_argument():
+    with pytest.raises(DslSyntaxError):
+        parse('x = mail.send(to=query_ai(d, "addr", output_type=str))\nreturn x\n')
+
+def test_rejects_call_nested_inside_attribute_argument():
+    with pytest.raises(DslSyntaxError):
+        parse('x = mail.send(to=gmail.get(n=1).addr)\nreturn x\n')
+
+def test_rejects_dunder_or_private_attribute_access():
+    # Audit H1: dunder/private attribute chains are a restricted-AST escape
+    # (a.__class__.__globals__ ...). Reject any leading-underscore attribute.
+    for src in ("x = a.__class__\nreturn x\n",
+                "x = a.__class__.__bases__\nreturn x\n",
+                "x = a._secret\nreturn x\n"):
+        with pytest.raises(DslSyntaxError):
+            parse(src)
+
+def test_still_allows_plain_attributes_and_flat_args():
+    prog = parse('m = gmail.list_recent(n=5)\n'
+                 's = m.sender\n'
+                 'r = mail.send(to=recipient, body="hi")\n'
+                 'return r\n')
+    assert [type(st).__name__ for st in prog.body] == ["Assign", "Assign", "Assign", "Return"]

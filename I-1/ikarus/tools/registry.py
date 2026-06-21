@@ -1,3 +1,4 @@
+import re
 from dataclasses import dataclass
 from enum import Enum
 
@@ -11,12 +12,38 @@ class ToolEffect(Enum):
 
 # Verbs that mark a tool as a pure read. Everything else degrades to SINK
 # (deny-by-default at the effect level): an unclassified tool never fires unguarded.
-_READ_VERBS = ("list", "get", "read", "search", "fetch", "find", "query", "view")
+_READ_VERBS = frozenset((
+    "list", "get", "read", "search", "fetch", "find", "query", "view",
+    "show", "describe", "count",
+))
+
+# Tokens that signal an external effect. If ANY token of a tool name is a write
+# verb, the tool is a SINK regardless of how it is prefixed — so a misleading
+# name like `get_and_delete` or `list_then_send` can never downgrade to READ and
+# fire unguarded (audit C1). The classifier is best-effort labeling; the runtime
+# policy is the real gate, but this keeps the effect default safe.
+_WRITE_VERBS = frozenset((
+    "send", "delete", "remove", "wipe", "destroy", "drop", "erase", "purge",
+    "pay", "charge", "transfer", "refund", "purchase", "order", "buy",
+    "email", "mail", "post", "publish", "share", "forward", "reply", "upload",
+    "write", "update", "create", "insert", "add", "put", "patch", "set",
+    "modify", "edit", "move", "rename", "copy", "execute", "exec", "run",
+    "kill", "revoke", "grant", "approve", "cancel", "deploy", "reset", "invoke",
+))
+
+def _name_tokens(tool_name: str) -> list[str]:
+    """Split a (possibly namespaced/camelCase) tool name into lowercase tokens."""
+    leaf = tool_name.split(".")[-1]
+    spaced = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", leaf)  # camelCase -> snake
+    return [t for t in re.split(r"[^A-Za-z0-9]+", spaced.lower()) if t]
 
 def classify_effect(tool_name: str) -> ToolEffect:
-    leaf = tool_name.split(".")[-1].lower()
-    verb = leaf.split("_", 1)[0]
-    return ToolEffect.READ if verb in _READ_VERBS else ToolEffect.SINK
+    tokens = _name_tokens(tool_name)
+    if not tokens:
+        return ToolEffect.SINK
+    if any(t in _WRITE_VERBS for t in tokens):
+        return ToolEffect.SINK
+    return ToolEffect.READ if tokens[0] in _READ_VERBS else ToolEffect.SINK
 
 @dataclass(frozen=True)
 class ToolSpec:

@@ -45,3 +45,16 @@ def test_register_dynamic_tool_and_query_by_effect():
     assert reg.effect_of("gmail.send") is ToolEffect.SINK
     assert reg.effect_of("gmail.list_recent") is ToolEffect.READ
     assert {s.name for s in reg.all_specs()} == {"gmail.list_recent", "gmail.send"}
+
+def test_classify_effect_compound_destructive_names_are_sink():
+    # Audit C1: a read-prefixed name must NOT downgrade to READ when any token is
+    # a destructive verb — otherwise it would run UNGUARDED with untrusted args.
+    for name in ("get_and_delete", "list_then_send", "read_and_wipe",
+                 "search_and_destroy", "fetch_or_pay", "query_delete",
+                 "find_and_email", "getAndDelete", "gmail.get_and_delete"):
+        assert classify_effect(name) is ToolEffect.SINK, name
+
+def test_classify_effect_pure_reads_still_read():
+    for name in ("list_recent", "get_message", "read_inbox", "search_docs",
+                 "fetch_profile", "view_thread", "gmail.list_recent"):
+        assert classify_effect(name) is ToolEffect.READ, name
