@@ -13,3 +13,17 @@ def test_fake_lists_tools_with_schema():
 def test_fake_call_returns_configured_result():
     client = FakeUpstreamClient("gmail", tools=[], results={"send": "sent:1"})
     assert client.call("send", {"to": "a@b.com"}) == "sent:1"
+
+import pytest
+
+def test_mcp_client_construction_and_protocol_shape():
+    from ikarus.upstream.client import McpUpstreamClient, UpstreamClient
+    c = McpUpstreamClient("gmail", command="npx", args=["-y", "gmail-mcp"], env={})
+    assert isinstance(c, UpstreamClient)
+    assert c.server_id == "gmail"
+
+def test_mcp_client_call_requires_connection():
+    from ikarus.upstream.client import McpUpstreamClient
+    c = McpUpstreamClient("gmail", command="npx", args=[], env={})
+    with pytest.raises(RuntimeError):
+        c.call("send", {"to": "a@b.com"})   # not connected yet

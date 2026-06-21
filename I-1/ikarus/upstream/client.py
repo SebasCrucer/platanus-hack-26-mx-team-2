@@ -30,3 +30,51 @@ class FakeUpstreamClient:
         if tool not in self._results:
             raise KeyError(f"fake upstream '{self.server_id}' has no result for '{tool}'")
         return self._results[tool]
+
+class McpUpstreamClient:
+    """Real upstream over the MCP SDK (stdio). Connects lazily; credentials are
+    passed via env at call time and never logged. A thin sync facade over the
+    SDK's async session (run on a private loop) keeps the evaluator synchronous."""
+
+    def __init__(self, server_id: str, *, command: str, args: list[str],
+                 env: dict[str, str]):
+        self.server_id = server_id
+        self._command = command
+        self._args = list(args)
+        self._env = dict(env)
+        self._session = None
+
+    def _ensure(self):
+        if self._session is None:
+            raise RuntimeError(
+                f"upstream '{self.server_id}' is not connected; call connect() first")
+
+    def connect(self) -> "McpUpstreamClient":
+        import asyncio
+        from mcp import ClientSession, StdioServerParameters
+        from mcp.client.stdio import stdio_client
+
+        async def _open():
+            params = StdioServerParameters(command=self._command,
+                                           args=self._args, env=self._env)
+            read, write = await stdio_client(params).__aenter__()
+            session = ClientSession(read, write)
+            await session.__aenter__()
+            await session.initialize()
+            return session
+
+        self._loop = asyncio.new_event_loop()
+        self._session = self._loop.run_until_complete(_open())
+        return self
+
+    def list_tools(self) -> list[RemoteTool]:
+        self._ensure()
+        resp = self._loop.run_until_complete(self._session.list_tools())
+        return [RemoteTool(t.name, t.description or "", t.inputSchema or {})
+                for t in resp.tools]
+
+    def call(self, tool: str, args: dict):
+        self._ensure()
+        resp = self._loop.run_until_complete(self._session.call_tool(tool, args))
+        # Concatenate text content blocks into one string (raw, untrusted).
+        return "".join(getattr(b, "text", "") for b in resp.content)
