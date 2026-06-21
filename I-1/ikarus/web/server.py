@@ -128,9 +128,12 @@ def _secret_key() -> str:
 
 def _connection_repo() -> ConnectionRepo:
     # Read env at REQUEST time so monkeypatched values (tests) take effect.
+    # Validate the secret key BEFORE opening the DB so a missing key fails closed
+    # without leaving a stray database file as a side effect.
+    box = SecretBox(_secret_key())
     db = connect(os.environ.get("IKARUS_DB_PATH", "ikarus.db"))
     init_schema(db)
-    return ConnectionRepo(db, SecretBox(_secret_key()))
+    return ConnectionRepo(db, box)
 
 
 def _policies_path() -> str:
