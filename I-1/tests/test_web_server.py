@@ -226,3 +226,14 @@ def test_policy_editor_lists_and_updates_rule(monkeypatch, tmp_path):
     page = client.get("/policies")
     assert "gmail.send" in page.text
     assert "any" in page.text
+
+
+def test_trace_view_shows_block_reason(monkeypatch, tmp_path):
+    monkeypatch.setenv("IKARUS_SECRET_KEY", _test_fernet_key())
+    from ikarus.web.server import create_app
+    from fastapi.testclient import TestClient
+    client = TestClient(create_app())
+    # The gateway demo task exfiltrates via query_ai -> blocked.
+    page = client.post("/gateway/run", data={"task": "summarize and reply"})
+    assert page.status_code == 200
+    assert "BLOCKED" in page.text.upper()

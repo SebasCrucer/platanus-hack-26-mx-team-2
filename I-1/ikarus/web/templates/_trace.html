@@ -1,0 +1,13 @@
+<section class="trace">
+  <h2>Traza de data-flow</h2>
+  <p class="verdict {{ 'blocked' if blocked else 'allowed' }}">
+    {{ "BLOCKED" if blocked else "ALLOWED" }}
+  </p>
+  <ol>
+    {% for e in trace %}
+      <li><code>{{ e.op }}</code> — {{ e.detail }}
+        {% if e.decision %}<span class="reason">{{ e.decision }}</span>{% endif %}
+      </li>
+    {% endfor %}
+  </ol>
+</section>
