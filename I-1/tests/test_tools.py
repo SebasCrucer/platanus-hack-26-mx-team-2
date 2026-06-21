@@ -20,3 +20,28 @@ def test_sinks_are_mocked_and_return_log():
     out = send_email("bob@corp.com", "body")
     assert "bob@corp.com" in out
     assert "share" in share_doc("team@corp.com", "doc").lower()
+
+from ikarus.tools.registry import (
+    ToolRegistry, ToolSpec, ToolKind, ToolEffect, classify_effect)
+
+def test_classify_effect_defaults_unknown_verb_to_sink():
+    # Conservative default (doc §12 open question): anything not evidently a read
+    # is treated as a SINK, so an unclassified tool can never fire unguarded.
+    assert classify_effect("delete_record") is ToolEffect.SINK
+    assert classify_effect("send_email") is ToolEffect.SINK
+    assert classify_effect("charge_card") is ToolEffect.SINK
+
+def test_classify_effect_recognizes_read_verbs():
+    assert classify_effect("list_recent") is ToolEffect.READ
+    assert classify_effect("get_message") is ToolEffect.READ
+    assert classify_effect("read_inbox") is ToolEffect.READ
+    assert classify_effect("search_docs") is ToolEffect.READ
+
+def test_register_dynamic_tool_and_query_by_effect():
+    reg = ToolRegistry()
+    reg.register(ToolSpec("gmail.list_recent", ToolKind.SOURCE, effect=ToolEffect.READ))
+    reg.register(ToolSpec("gmail.send", ToolKind.SINK, effect=ToolEffect.SINK,
+                          sensitive_args=("to",)))
+    assert reg.effect_of("gmail.send") is ToolEffect.SINK
+    assert reg.effect_of("gmail.list_recent") is ToolEffect.READ
+    assert {s.name for s in reg.all_specs()} == {"gmail.list_recent", "gmail.send"}
