@@ -197,6 +197,21 @@ def test_send_test_is_mock_safe_by_default():
     assert "resend" in r.text.lower()  # tells the user how to enable real sends
 
 
+def test_connections_without_secret_key_surfaces_clear_error(monkeypatch):
+    # Fail closed: hitting /connections with no IKARUS_SECRET_KEY must surface a
+    # clear, actionable message — never a bare KeyError or a silent empty key.
+    monkeypatch.delenv("IKARUS_SECRET_KEY", raising=False)
+    from ikarus.web.server import create_app
+    from fastapi.testclient import TestClient
+    no_key_client = TestClient(create_app(), raise_server_exceptions=False)
+    r = no_key_client.get("/connections")
+    assert r.status_code == 500
+    # The helper raises RuntimeError with the actionable text.
+    from ikarus.web import server as srv
+    with pytest.raises(RuntimeError, match="IKARUS_SECRET_KEY is not set"):
+        srv._connection_repo()
+
+
 def test_connections_page_lists_without_key(monkeypatch, tmp_path):
     monkeypatch.setenv("IKARUS_SECRET_KEY", _test_fernet_key())
     monkeypatch.setenv("IKARUS_DB_PATH", str(tmp_path / "t.db"))

@@ -78,3 +78,22 @@ class McpUpstreamClient:
         resp = self._loop.run_until_complete(self._session.call_tool(tool, args))
         # Concatenate text content blocks into one string (raw, untrusted).
         return "".join(getattr(b, "text", "") for b in resp.content)
+
+    def close(self) -> None:
+        """Tear down the stdio session + event loop. A no-op if never connected,
+        and defensive: a teardown error is swallowed so closing never crashes the
+        caller (the process is going away regardless)."""
+        if self._session is None:
+            return  # never connected → nothing to clean up
+        try:  # pragma: no cover - live-only path (needs a real stdio session)
+            async def _shut():
+                await self._session.__aexit__(None, None, None)
+            self._loop.run_until_complete(_shut())
+        except Exception:
+            pass  # best-effort: a teardown failure must not propagate
+        finally:
+            try:  # pragma: no cover - live-only path
+                self._loop.close()
+            except Exception:
+                pass
+            self._session = None

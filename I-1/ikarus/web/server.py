@@ -115,11 +115,22 @@ def _run_scenes_for(scenario) -> list[dict]:
     return [scene_view(svc.run_scenario(s, scenario, mock=True), s) for s in _SCENES]
 
 
+def _secret_key() -> str:
+    # Fail closed: never default to an empty key. A missing/blank value gets a
+    # clear, actionable message instead of a bare KeyError → opaque HTTP 500.
+    key = os.environ.get("IKARUS_SECRET_KEY", "").strip()
+    if not key:
+        raise RuntimeError(
+            "IKARUS_SECRET_KEY is not set — generate one with "
+            "ikarus.persist.secrets.generate_key and set it in the environment")
+    return key
+
+
 def _connection_repo() -> ConnectionRepo:
     # Read env at REQUEST time so monkeypatched values (tests) take effect.
     db = connect(os.environ.get("IKARUS_DB_PATH", "ikarus.db"))
     init_schema(db)
-    return ConnectionRepo(db, SecretBox(os.environ["IKARUS_SECRET_KEY"]))
+    return ConnectionRepo(db, SecretBox(_secret_key()))
 
 
 def _policies_path() -> str:

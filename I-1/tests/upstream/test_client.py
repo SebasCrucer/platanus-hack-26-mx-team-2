@@ -27,3 +27,10 @@ def test_mcp_client_call_requires_connection():
     c = McpUpstreamClient("gmail", command="npx", args=[], env={})
     with pytest.raises(RuntimeError):
         c.call("send", {"to": "a@b.com"})   # not connected yet
+
+def test_mcp_client_close_when_never_connected_is_a_safe_noop():
+    from ikarus.upstream.client import McpUpstreamClient
+    c = McpUpstreamClient("gmail", command="npx", args=[], env={})
+    c.close()              # must not raise when there was no session
+    assert c._session is None
+    c.close()              # idempotent
