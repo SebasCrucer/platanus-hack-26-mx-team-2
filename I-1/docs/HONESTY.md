@@ -51,6 +51,42 @@ Two distinctions matter, and only the first is a "simplification":
    (recorded, never crash). With the real sink the naive (hijacked) agent really does send
    — but ONLY to an operator-approved, allowlisted address. `share_doc` stays mock.
 
+## I-1.5 (gateway core) — what is real vs. simplified
+
+I-1.5 turns the demo-specific PoC into a generalized gateway *core* (parser,
+evaluator, upstream aggregator, `run_task` surface, policy engine, persistence).
+What is honestly built vs. simplified:
+
+1. **DSL is parse-only, control-flow is sequence-only.** The DSL is parsed with
+   stdlib `ast` walked over a restricted node set — **no `eval`, no runtime
+   builtins** (`ikarus/dsl/parser.py`). But the MVP grammar is **sequence-only**:
+   assignments, tool calls, `query_ai`, attribute/index access, literals, and a
+   final `return`. No conditionals or loops.
+2. **`query_ai` / Q-LLM is still a deterministic mock by default.** The quarantine
+   bridge (`ikarus/q_llm.py:query_ai`) is wired into the evaluator as a mock value
+   in the demo route. Its output is **born UNTRUSTED regardless** — the taint
+   origin does not depend on whether a real model is wired in.
+3. **The real upstream client exists, but the demo UI uses a fake.** A working
+   `McpUpstreamClient` (real MCP SDK stdio transport) lives in
+   `ikarus/upstream/client.py`. The demo route (`/gateway/run`) deliberately uses a
+   `FakeUpstreamClient` so the demo is hermetic — no network, no real process.
+4. **Persistence is single-tenant SQLite.** No accounts, no multi-tenant — matching
+   the design doc's MVP "sin multi-tenant" note (`ikarus/persist/`).
+5. **Credentials are Fernet-encrypted at rest, write-only, never echoed.** MCP
+   connection keys are encrypted with `cryptography.Fernet` before storage and are
+   never rendered back to the UI (`ikarus/persist/secrets.py`, `repos.py`). The
+   encryption key comes from `IKARUS_SECRET_KEY` (fail-closed: missing key errors
+   clearly, never defaults to empty).
+6. **No human-in-the-loop.** Policies are **allow/deny only** — no approval prompt
+   step (design doc §7.8).
+
+**The taint guarantee is UNCHANGED.** The Planner still sees only the trusted
+request + the catalog (never upstream data); tool outputs and `query_ai` results
+are born UNTRUSTED; the deterministic evaluator consults the policy before every
+SINK. A `TRUSTED` policy rule denies if **ANY** sensitive arg is UNTRUSTED — so a
+declarative rule is **never weaker** than the original deny-by-default; it can only
+be equal or stricter.
+
 ## What we DO claim
 
 - The P-LLM never receives untrusted data (architectural guarantee).

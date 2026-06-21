@@ -4,6 +4,52 @@
 > (refactor SOLID/OOP · web interactiva · **flujo en vivo navegable** · **tests que prueban la
 > garantía** (invariantes + adversariales) · sistema renombrado **Lazarus → Ikarus**).
 
+## I-1.5 (gateway core) — del PoC demo-específico al núcleo de gateway
+
+Plan: `docs/superpowers/plans/2026-06-21-ikarus-gateway-i1.5.md`. Generaliza las 3
+capas hardcodeadas sobre el escenario de correo en un **núcleo de gateway dinámico**
+(la garantía de taint no se mueve). **Suite: 250 tests** (entorno limpio). Honestidad
+de alcance (real vs. simplificado) en `docs/HONESTY.md`, sección "I-1.5".
+
+### Módulos nuevos
+- `ikarus/dsl/` — DSL mínimo **parse-only** vía stdlib `ast` (sin `eval`):
+  `parser.py` (camina un set de nodos restringido), `ast_nodes.py` (nodos
+  inmutables), `evaluator.py` (intérprete generalizado: rastrea `Tainted` por
+  variable, propaga capacidades por atributo/índice, consulta la política antes de
+  cada SINK; salidas de tool y de `query_ai` **nacen UNTRUSTED**). Control de flujo
+  **solo secuencia** (sin `if`/`for`).
+- `ikarus/upstream/` — agregador MCP: `client.py` (`UpstreamClient` Protocol +
+  `FakeUpstreamClient` para tests + `McpUpstreamClient` real sobre el SDK MCP, stdio;
+  ahora con `close()` defensivo) + `aggregator.py` (introspecta N upstreams, mapea
+  JSON Schema → tipos, registra tools namespaced con efecto clasificado, ejecuta).
+- `ikarus/mcp_server/` — superficie `run_task`: `runtime.py` (NL task → DSL vía
+  Planner → evaluator → resultado + traza; el Planner ve solo task + catálogo) +
+  `surface.py` (tool `run_task` + recurso de catálogo por servidor).
+- `ikarus/policies/` — motor de políticas declarativo: `model.py` (`PolicyRule` +
+  `Requirement` `trusted`|`any`), `engine.py` (evaluación allow/deny; **`trusted`
+  deniega si CUALQUIER arg sensible es UNTRUSTED → nunca más débil que el
+  deny-by-default**), `store.py` (load/save JSON). Sin human-in-the-loop.
+- `ikarus/persist/` — persistencia SQLite **single-tenant**: `db.py` (conexión +
+  esquema), `secrets.py` (Fernet; `generate_key()`), `repos.py` (`ConnectionRepo` +
+  `McpConnection`; credenciales cifradas en reposo, write-only, nunca se reflejan).
+- `ikarus/types_adapter.py` — JSON Schema → `TypeDescriptor` con degradación a
+  opaco. Aporte en `ikarus/tools/registry.py`: `ToolEffect` (READ/SINK) +
+  clasificación conservadora (lo no-read degrada a SINK).
+
+### Correr la demo del gateway (web)
+`pip install -e ".[web,gateway]"` y `python3 -m ikarus.web`. Rutas nuevas:
+- `/connections` — conectar MCPs + clave (cifrada). **Requiere `IKARUS_SECRET_KEY`**
+  (si falta, error claro y fail-closed; no usa clave vacía).
+- `/policies` — editor de reglas declarativas (tool, args sensibles, requisito).
+- `/gateway/run` — corre `run_task` sobre un upstream `gmail` **fake** con inyección;
+  el guardia determinista bloquea la exfiltración y muestra la traza.
+
+### Variables de entorno nuevas
+- `IKARUS_SECRET_KEY` — **requerida para `/connections`**. Clave Fernet; genérala con
+  `python3 -c "from ikarus.persist.secrets import generate_key; print(generate_key())"`.
+- `IKARUS_DB_PATH` — ruta del SQLite (default `ikarus.db`).
+- `IKARUS_POLICIES_PATH` — ruta del JSON de políticas (default `policies.json`).
+
 ## Novedades de la sesión "demo + proof" (todo en `develop`, 200 tests)
 
 Plan ejecutado con subagentes desde `docs/superpowers/plans/2026-06-21-ikarus-demo-proof.md`
@@ -38,7 +84,7 @@ Plan ejecutado con subagentes desde `docs/superpowers/plans/2026-06-21-ikarus-de
    sistema se **renombró de Lazarus → Ikarus**; el documento de diseño/visión completo
    (gateway MCP, stack TS) está vendorizado en `docs/DOCUMENTO-MAESTRO.md`. **Este repo es solo
    el PoC del núcleo**; el gateway/TS es visión, no construido.
-2. **Verifica verde con entorno limpio (sin `.env`):** `cd I-1 && python3 -m pytest -q` → **178 passed**.
+2. **Verifica verde con entorno limpio (sin `.env`):** `cd I-1 && python3 -m pytest -q` → **250 passed** (tras I-1.5; el núcleo de 3 capas eran 178).
    (Si cargas `.env` con `IKARUS_SINK=resend`, los tests del CLI intentan envíos reales; corre limpio.)
 3. **Web:** `pip install -e ".[web]"` y `python3 -m ikarus.web` (http://127.0.0.1:8000). Es
    **mock-only para el motor** (no manda correos aunque el `.env` diga resend — se fuerza mock).

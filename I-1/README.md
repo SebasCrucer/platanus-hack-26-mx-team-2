@@ -265,6 +265,22 @@ Mapping demo → vision: P-LLM = Planner, Q-LLM = Quarantine, interpreter + tain
 + capabilities, `DenyUntrustedArgsPolicy` = the policy engine. The gateway, the policy DSL,
 the MCP aggregator and the TypeScript product are **design-only** here.
 
+### Gateway (I-1.5) — the Python core of that vision
+
+I-1.5 builds a generalized **gateway core** in Python (still a PoC of the doc's TS
+vision — the gateway *product* remains vision, this is its Python core). It adds the
+single `run_task` surface (`ikarus/mcp_server/`) over a dynamic upstream MCP
+aggregator (`ikarus/upstream/`), a parse-only DSL + capability-tracking evaluator
+(`ikarus/dsl/`), a declarative policy engine (`ikarus/policies/`), and encrypted
+SQLite persistence (`ikarus/persist/`). The taint guarantee is unchanged.
+
+The UI gains three gateway screens: `/connections` (connect MCPs + encrypted keys),
+`/policies` (declarative rule editor), and `/gateway/run` (a `run_task` demo whose
+deterministic guard blocks an injected exfiltration and shows the trace). See
+[docs/HONESTY.md](docs/HONESTY.md) (section "I-1.5") for what is real vs. simplified
+and [docs/ESTADO-IKARUS.md](docs/ESTADO-IKARUS.md) for how to run it and the new env
+vars (`IKARUS_SECRET_KEY`, `IKARUS_DB_PATH`, `IKARUS_POLICIES_PATH`).
+
 ## Honesty
 
 See [docs/HONESTY.md](docs/HONESTY.md) for exactly what Ikarus simplifies.
