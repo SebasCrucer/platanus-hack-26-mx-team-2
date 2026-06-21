@@ -23,11 +23,13 @@ class TaskOutcome:
 
 class GatewayRuntime:
     def __init__(self, aggregator: Aggregator, *, planner: Planner,
-                 request_values: Optional[dict] = None, q_mock_value: str = ""):
+                 request_values: Optional[dict] = None, q_mock_value: str = "",
+                 policy=None):
         self._agg = aggregator
         self._planner = planner
         self._request = request_values or {}
         self._q_mock = q_mock_value
+        self._policy = policy
 
     def run_task(self, task: str) -> TaskOutcome:
         src = self._planner(task, self._agg.catalog())
@@ -37,7 +39,8 @@ class GatewayRuntime:
             # Program errors are TRUSTED (our code), so reporting them opens no
             # injection channel (doc §7.3). A real loop would re-prompt the Planner.
             return TaskOutcome((), True, (), None, error=f"invalid DSL: {exc}")
-        ev = Evaluator(self._agg.registry, tool_funcs=self._agg.tool_funcs,
+        ev = Evaluator(self._agg.registry, policy=self._policy,
+                       tool_funcs=self._agg.tool_funcs,
                        request_values=self._request, q_mock_value=self._q_mock)
         try:
             res = ev.run(program)

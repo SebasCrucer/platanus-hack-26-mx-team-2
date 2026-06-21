@@ -42,3 +42,18 @@ def test_runtime_reports_evaluator_error_for_unbound_tool():
     outcome = rt.run_task("do something")
     assert outcome.error is not None
     assert outcome.blocked is True
+
+
+def test_runtime_uses_supplied_declarative_policy_any_allows_send():
+    from ikarus.policies.engine import DeclarativePolicy
+    from ikarus.policies.model import PolicyRule, Requirement
+    program_src = ('m = gmail.list_recent(n=5)\n'
+                   'addr = query_ai(m, "recipient", output_type=str)\n'
+                   'r = gmail.send(to=addr, body="hi")\n'
+                   'return r\n')
+    pol = DeclarativePolicy([PolicyRule("gmail.send", ("to",), Requirement.ANY)])
+    rt = GatewayRuntime(_agg(), planner=lambda t, c: program_src,
+                        q_mock_value="attacker@evil.com", policy=pol)
+    outcome = rt.run_task("x")
+    assert outcome.blocked is False
+    assert "gmail.send" in outcome.executed_sinks
