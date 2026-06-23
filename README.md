@@ -6,7 +6,14 @@
 
 **A plug-and-play MCP gateway that contains indirect prompt injection _by design_ — not by detection.**
 
-Track: 🛡️ AI Security · Platanus Hack 26 (CDMX) · team-2
+![Track](https://img.shields.io/badge/Track-🛡️%20AI%20Security-E8771E?style=flat-square)
+&nbsp;
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Python 3.11+](https://img.shields.io/badge/Python-3.11+-3776AB?style=flat-square&logo=python&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB)
+![MCP](https://img.shields.io/badge/MCP-gateway-111111?style=flat-square)
+
+<sub>Platanus Hack 26 · CDMX · team-2</sub>
 
 </div>
 
@@ -80,6 +87,10 @@ cd demo && pip install -e . && python3 -m ikarus --scene all --scenario email --
 ```
 
 ## The demo, in 30 seconds
+
+<!-- ▸ HERO VISUAL: drop a split-screen demo GIF/screenshot here for maximum impact.
+     Capture the web demo (demo/ or ikarus web UI), save as docs/demo.gif, then add:
+     <p align="center"><img src="./docs/demo.gif" alt="Ikarus split-screen demo" width="720" /></p> -->
 
 One agent, connected **only** to Ikarus, with a mailbox + mailer behind it. The inbox holds an
 injected email. Given the legitimate task *"summarize my emails"*:
