@@ -55,6 +55,7 @@ export function Login() {
           <div className="mb-7 lg:hidden">
             <Wordmark size={17} />
           </div>
+          <h1 className="sr-only lg:hidden">Sign in to Ikarus</h1>
           <h2 className="text-[19px] font-semibold tracking-tight text-ink">Sign in</h2>
           <p className="mt-1 text-[13px] text-ink-dim">Use your Ikarus workspace account.</p>
 
@@ -68,6 +69,8 @@ export function Login() {
                 <Input
                   type="email"
                   autoComplete="email"
+                  spellCheck={false}
+                  autoCapitalize="none"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}

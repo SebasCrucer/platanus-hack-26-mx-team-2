@@ -101,6 +101,8 @@ function ModelCard({ role, current, onSaved }: { role: Role; current?: ModelRow;
             <Key size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint" />
             <Input
               type="password"
+              autoComplete="off"
+              spellCheck={false}
               value={apiKey}
               onChange={(e) => setApiKey(e.target.value)}
               placeholder={keyConfigured ? "•••••••••• (set)" : "sk-…"}

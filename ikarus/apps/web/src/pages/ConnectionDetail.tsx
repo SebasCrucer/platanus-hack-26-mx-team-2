@@ -131,6 +131,7 @@ function ToolPolicy({
 
   async function remove() {
     if (!policy) return;
+    if (!window.confirm(`Delete the policy for "${tool.name}"? This can't be undone.`)) return;
     setBusy(true);
     try {
       await api.policies.remove(policy.id);
@@ -140,10 +141,13 @@ function ToolPolicy({
     }
   }
 
+  const panelId = `tool-panel-${conn.id}-${tool.name}`;
   return (
     <Card className="overflow-hidden">
       <button
         onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-controls={panelId}
         className="pressable flex w-full items-center gap-2 p-3.5 text-left"
       >
         <CaretRight size={15} className="shrink-0 text-ink-faint" style={{ transform: open ? "rotate(90deg)" : "none" }} />
@@ -161,7 +165,7 @@ function ToolPolicy({
       </button>
 
       {open ? (
-        <div className="border-t border-line bg-surface-2/30 p-4">
+        <div id={panelId} className="border-t border-line bg-surface-2/30 p-4">
           {tool.description ? <p className="mb-3 text-[12px] text-ink-dim">{tool.description}</p> : null}
           {tool.params.length > 0 ? (
             <div className="mb-3 flex flex-wrap gap-1.5">
@@ -370,8 +374,12 @@ export function ConnectionDetail() {
         ) : oauth === "error" ? (
           <div className="mt-3"><ErrorNote message={`OAuth failed: ${oauthMsg ?? "unknown error"}`} /></div>
         ) : actionMsg ? (
-          <div className={`mt-3 flex items-center gap-1.5 text-[12px] ${actionMsg.ok ? "text-trusted" : "text-blocked"}`}>
-            {actionMsg.ok ? <CheckCircle size={14} weight="fill" /> : <WarningCircle size={14} weight="fill" />}
+          <div
+            role="status"
+            aria-live="polite"
+            className={`mt-3 flex items-center gap-1.5 text-[12px] ${actionMsg.ok ? "text-trusted" : "text-blocked"}`}
+          >
+            {actionMsg.ok ? <CheckCircle size={14} weight="fill" aria-hidden /> : <WarningCircle size={14} weight="fill" aria-hidden />}
             {actionMsg.text}
           </div>
         ) : null}

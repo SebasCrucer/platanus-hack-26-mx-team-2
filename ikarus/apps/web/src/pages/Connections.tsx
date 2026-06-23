@@ -115,6 +115,11 @@ export function Connections() {
   const [adding, setAdding] = useState(false);
 
   async function remove(id: string) {
+    const conn = data?.find((c) => c.id === id);
+    const ok = window.confirm(
+      `Delete connection "${conn?.label ?? id}"? Its mapped tools and policies are removed too. This can't be undone.`,
+    );
+    if (!ok) return;
     await api.connections.remove(id);
     reload();
   }

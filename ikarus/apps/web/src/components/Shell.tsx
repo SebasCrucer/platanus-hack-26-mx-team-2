@@ -17,7 +17,7 @@ export function Wordmark({ size = 15 }: { size?: number }) {
         className="grid h-6 w-6 place-items-center rounded-[7px] border border-accent-strong"
         style={{ background: "linear-gradient(150deg, rgba(255,122,26,0.28), rgba(255,122,26,0.05))" }}
       >
-        <ShieldChevron size={14} weight="fill" className="text-accent" />
+        <ShieldChevron size={14} weight="fill" className="text-accent" aria-hidden />
       </span>
       Ikarus
     </span>
@@ -27,27 +27,33 @@ export function Wordmark({ size = 15 }: { size?: number }) {
 export function Shell() {
   const { email, signOut } = useAuth();
   return (
-    <div className="mx-auto grid min-h-[100dvh] max-w-[1400px] grid-cols-[232px_1fr]">
-      <aside className="sticky top-0 flex h-[100dvh] flex-col border-r border-line px-4 py-5">
-        <div className="px-2 pb-6">
+    <div className="mx-auto flex min-h-[100dvh] max-w-[1400px] flex-col lg:grid lg:grid-cols-[232px_1fr]">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-[8px] focus:border focus:border-line focus:bg-surface focus:px-3 focus:py-2 focus:text-[13px] focus:text-ink"
+      >
+        Skip to content
+      </a>
+      <aside className="sticky top-0 z-20 flex items-center gap-3 border-b border-line bg-bg/85 px-4 py-3 backdrop-blur lg:h-[100dvh] lg:flex-col lg:items-stretch lg:gap-0 lg:border-b-0 lg:border-r lg:px-4 lg:py-5 lg:backdrop-blur-none">
+        <div className="lg:px-2 lg:pb-6">
           <Wordmark />
-          <p className="mt-1 pl-8 text-[11px] leading-tight text-ink-faint">Prompt-injection defense</p>
+          <p className="mt-1 hidden pl-8 text-[11px] leading-tight text-ink-faint lg:block">Prompt-injection defense</p>
         </div>
 
-        <nav className="flex flex-col gap-1">
+        <nav className="flex flex-1 flex-row items-center gap-1 overflow-x-auto lg:flex-col lg:items-stretch lg:overflow-visible">
           {NAV.map(({ to, label, icon: Ic }) => (
             <NavLink
               key={to}
               to={to}
               className={({ isActive }) =>
-                `pressable flex items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-[13px] font-medium ${
+                `pressable flex shrink-0 items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-[13px] font-medium ${
                   isActive ? "bg-surface-2 text-ink" : "text-ink-dim hover:text-ink"
                 }`
               }
             >
               {({ isActive }) => (
                 <>
-                  <Ic size={17} weight={isActive ? "fill" : "regular"} className={isActive ? "text-accent" : ""} />
+                  <Ic size={17} weight={isActive ? "fill" : "regular"} className={isActive ? "text-accent" : ""} aria-hidden />
                   {label}
                 </>
               )}
@@ -55,21 +61,22 @@ export function Shell() {
           ))}
         </nav>
 
-        <div className="mt-auto border-t border-line pt-4">
-          <p className="truncate px-2.5 text-[12px] text-ink-dim" title={email ?? ""}>
+        <div className="flex items-center gap-2 lg:mt-auto lg:flex-col lg:items-stretch lg:gap-0 lg:border-t lg:border-line lg:pt-4">
+          <p className="hidden max-w-[160px] truncate px-2.5 text-[12px] text-ink-dim lg:block" title={email ?? ""}>
             {email ?? "Signed in"}
           </p>
           <button
             onClick={signOut}
-            className="pressable mt-2 flex w-full items-center gap-2 rounded-[8px] px-2.5 py-2 text-[13px] text-ink-dim hover:text-ink"
+            aria-label="Sign out"
+            className="pressable flex items-center gap-2 rounded-[8px] px-2.5 py-2 text-[13px] text-ink-dim hover:text-ink lg:mt-2 lg:w-full"
           >
-            <SignOut size={16} />
-            Sign out
+            <SignOut size={16} aria-hidden />
+            <span className="hidden lg:inline">Sign out</span>
           </button>
         </div>
       </aside>
 
-      <main className="min-w-0 px-8 py-8">
+      <main id="main" className="min-w-0 px-5 py-6 lg:px-8 lg:py-8">
         <Outlet />
       </main>
     </div>
@@ -80,7 +87,7 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
   return (
     <header className="mb-7 flex items-start justify-between gap-4">
       <div>
-        <h1 className="text-[22px] font-semibold tracking-tight text-ink">{title}</h1>
+        <h1 className="text-[22px] font-semibold tracking-tight text-ink text-balance">{title}</h1>
         <p className="mt-1 max-w-xl text-[13px] leading-relaxed text-ink-dim">{subtitle}</p>
       </div>
       {action}

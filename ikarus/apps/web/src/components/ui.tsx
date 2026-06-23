@@ -8,6 +8,7 @@ export function Button({
   loading,
   children,
   className = "",
+  disabled,
   ...rest
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; loading?: boolean }) {
   const base =
@@ -18,8 +19,13 @@ export function Button({
     danger: "bg-transparent text-blocked border-blocked-dim hover:bg-blocked-dim/40",
   };
   return (
-    <button className={`${base} ${skin[variant]} ${className}`} {...rest}>
-      {loading ? <CircleNotch size={15} weight="bold" className="animate-spin" /> : children}
+    <button
+      className={`${base} ${skin[variant]} ${className}`}
+      {...rest}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+    >
+      {loading ? <CircleNotch size={15} weight="bold" className="animate-spin" aria-hidden /> : children}
     </button>
   );
 }
@@ -41,7 +47,7 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 }
 
 const inputCls =
-  "h-9 w-full rounded-[8px] border border-line bg-surface-2 px-3 text-[13px] text-ink placeholder:text-ink-faint outline-none focus:border-accent transition-colors";
+  "h-9 w-full rounded-[8px] border border-line bg-surface-2 px-3 text-[13px] text-ink placeholder:text-ink-faint outline-none transition-colors focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/40";
 
 export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={`${inputCls} ${props.className ?? ""}`} />;
@@ -65,8 +71,11 @@ export function Toggle({ checked, onChange }: { checked: boolean; onChange: (v: 
       }}
     >
       <span
-        className="absolute top-[2px] h-[16px] w-[16px] rounded-full bg-white shadow-sm"
-        style={{ left: checked ? 18 : 2, transition: "left 160ms var(--ease-out)" }}
+        className="absolute left-[2px] top-[2px] h-[16px] w-[16px] rounded-full bg-white shadow-sm"
+        style={{
+          transform: checked ? "translateX(16px)" : "translateX(0)",
+          transition: "transform 160ms var(--ease-out)",
+        }}
       />
     </button>
   );
@@ -88,8 +97,9 @@ export function Badge({ children, tone = "neutral" }: { children: ReactNode; ton
 
 export function Spinner() {
   return (
-    <div className="flex items-center justify-center py-16 text-ink-faint">
-      <CircleNotch size={22} className="animate-spin" />
+    <div role="status" className="flex items-center justify-center py-16 text-ink-faint">
+      <CircleNotch size={22} className="animate-spin" aria-hidden />
+      <span className="sr-only">Loading…</span>
     </div>
   );
 }
