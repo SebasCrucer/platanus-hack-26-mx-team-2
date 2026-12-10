@@ -4,7 +4,7 @@
   "slug": "ikarus",
   "title": "Ikarus",
   "area": "/llm · seguridad",
-  "status": "en lanzamiento",
+  "status": "1º AI Security · 2026",
   "year": 2026,
   "tagline": "Un gateway MCP donde la prompt injection indirecta no se detecta: simplemente no se puede ejecutar.",
   "links": [
@@ -35,17 +35,16 @@
   "blocks": [
     {
       "type": "text",
-      "span": "half",
       "kicker": "01 // contexto",
-      "title": "El problema",
+      "title": "Contener la inyección, no detectarla",
       "body": [
-        "Un agente con herramientas lee correos, páginas y documentos. Si alguno trae instrucciones escondidas, el modelo puede obedecerlas y usar sus herramientas en tu contra.",
-        "La mayoría de las defensas intenta detectar esos textos. Ikarus cambia la arquitectura para que, aunque lleguen, no tengan cómo ejecutarse."
+        "Con MCP, un agente se conecta a correo, archivos, bases de datos y otras herramientas, y puede actuar en nombre del usuario. Eso lo expone a la prompt injection indirecta: instrucciones escondidas en un correo, una página o un documento que el modelo lee y termina obedeciendo. OWASP la pone en el primer lugar de su Top 10 de riesgos para aplicaciones con LLM de 2025.",
+        "Filtrar textos maliciosos es una carrera perdida, porque basta con parafrasear el ataque. Ikarus toma la idea de CaMeL, de Google DeepMind: separar el flujo de control del flujo de datos, para que lo que llega de fuera nunca decida qué hace el agente. Aunque el modelo se deje engañar, la instrucción inyectada se queda como texto y no se convierte en una acción.",
+        "CaMeL es una defensa de investigación evaluada en el benchmark AgentDojo. Ikarus la lleva a infraestructura: un gateway que se conecta como un solo MCP entre el LLM y los MCP que ya usas, con una interfaz web para configurar modelos y políticas y ver la traza de cada dato. Lo construimos en 36 horas en Platanus Hack 26 CDMX y ganó el primer lugar del track AI Security."
       ]
     },
     {
       "type": "list",
-      "span": "half",
       "kicker": "02 // arquitectura",
       "title": "Cómo funciona",
       "items": [
@@ -60,10 +59,6 @@
         {
           "title": "Bloqueo por regla",
           "body": "Un valor no confiable no puede llegar a una acción sensible."
-        },
-        {
-          "title": "Plug and play",
-          "body": "Se pone entre el LLM y sus herramientas, sin cambiar tu stack."
         }
       ]
     },
