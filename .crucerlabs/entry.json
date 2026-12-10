@@ -1,0 +1,123 @@
+{
+  "$schema": "https://crucerlabs.com/schema/v1.json",
+  "kind": "build",
+  "slug": "ikarus",
+  "title": "Ikarus",
+  "area": "/llm · seguridad",
+  "status": "en lanzamiento",
+  "year": 2026,
+  "tagline": "Un gateway MCP donde la prompt injection indirecta no se detecta: simplemente no se puede ejecutar.",
+  "links": [
+    {
+      "label": "/github ↗",
+      "url": "https://github.com/SebasCrucer/platanus-hack-26-mx-team-2"
+    }
+  ],
+  "facts": [
+    {
+      "label": "resultado",
+      "value": "1º AI Security · Platanus Hack 26 CDMX"
+    },
+    {
+      "label": "hecho en",
+      "value": "36 horas"
+    },
+    {
+      "label": "basado en",
+      "value": "CaMeL · Google DeepMind"
+    },
+    {
+      "label": "stack",
+      "value": "TypeScript · Python · React · MCP · Supabase"
+    }
+  ],
+  "cover": "ikarus-portada.webp",
+  "blocks": [
+    {
+      "type": "text",
+      "span": "half",
+      "kicker": "01 // contexto",
+      "title": "El problema",
+      "body": [
+        "Un agente con herramientas lee correos, páginas y documentos. Si alguno trae instrucciones escondidas, el modelo puede obedecerlas y usar sus herramientas en tu contra.",
+        "La mayoría de las defensas intenta detectar esos textos. Ikarus cambia la arquitectura para que, aunque lleguen, no tengan cómo ejecutarse."
+      ]
+    },
+    {
+      "type": "list",
+      "span": "half",
+      "kicker": "02 // arquitectura",
+      "title": "Cómo funciona",
+      "items": [
+        {
+          "title": "Dos modelos separados",
+          "body": "El planificador escribe el plan y nunca ve datos externos. El lector sí los ve, pero no tiene herramientas."
+        },
+        {
+          "title": "Intérprete determinista",
+          "body": "Ejecuta el plan y marca cada valor según de dónde vino."
+        },
+        {
+          "title": "Bloqueo por regla",
+          "body": "Un valor no confiable no puede llegar a una acción sensible."
+        },
+        {
+          "title": "Plug and play",
+          "body": "Se pone entre el LLM y sus herramientas, sin cambiar tu stack."
+        }
+      ]
+    },
+    {
+      "type": "steps",
+      "kicker": "03 // flujo",
+      "title": "De la instrucción a la acción",
+      "items": [
+        {
+          "title": "Prompt",
+          "body": "entrada confiable"
+        },
+        {
+          "title": "Planificador",
+          "body": "escribe el plan sin ver datos externos"
+        },
+        {
+          "title": "Intérprete",
+          "body": "rastrea el origen de cada valor"
+        },
+        {
+          "title": "Herramientas MCP",
+          "body": "solo reciben valores permitidos"
+        }
+      ]
+    },
+    {
+      "type": "people",
+      "kicker": "04 // quién lo hizo",
+      "title": "Equipo",
+      "people": [
+        {
+          "name": "Diego Cruz",
+          "handle": "SebasCrucer"
+        },
+        {
+          "name": "Luis Maldonado",
+          "handle": "sphnxmaldo"
+        },
+        {
+          "name": "Gabriel Gudiño",
+          "handle": "Gabriels114"
+        },
+        {
+          "name": "Arturo Cantú",
+          "handle": "Cantuuuu"
+        }
+      ]
+    }
+  ],
+  "related": [
+    {
+      "kind": "hack",
+      "slug": "platanus-hack-26-cdmx"
+    }
+  ]
+}
