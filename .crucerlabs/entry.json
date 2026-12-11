@@ -1,12 +1,24 @@
 {
-  "$schema": "https://crucerlabs.com/schema/v1.json",
+  "$schema": "https://crucerlabs.com/schema/v2/entry.json",
   "kind": "build",
   "slug": "ikarus",
-  "title": "Ikarus",
-  "area": "/llm · seguridad",
-  "status": "1º AI Security · 2026",
-  "year": 2026,
-  "tagline": "Un gateway MCP donde la prompt injection indirecta no se detecta: simplemente no se puede ejecutar.",
+  "name": "Ikarus",
+  "description": "Un gateway MCP donde la prompt injection indirecta no se detecta: simplemente no se puede ejecutar.",
+  "date": "2026",
+  "category": "llm",
+  "keywords": [
+    "seguridad"
+  ],
+  "image": "ikarus-portada.webp",
+  "badges": [
+    "1º AI Security · 2026"
+  ],
+  "related": [
+    {
+      "kind": "hack",
+      "slug": "platanus-hack-26-cdmx"
+    }
+  ],
   "links": [
     {
       "label": "/github ↗",
@@ -31,7 +43,6 @@
       "value": "TypeScript · Python · React · MCP · Supabase"
     }
   ],
-  "cover": "ikarus-portada.webp",
   "blocks": [
     {
       "type": "text",
@@ -63,7 +74,7 @@
       ]
     },
     {
-      "type": "steps",
+      "type": "list",
       "kicker": "03 // flujo",
       "title": "De la instrucción a la acción",
       "items": [
@@ -83,7 +94,8 @@
           "title": "Herramientas MCP",
           "body": "solo reciben valores permitidos"
         }
-      ]
+      ],
+      "numbered": true
     },
     {
       "type": "people",
@@ -107,12 +119,6 @@
           "handle": "Cantuuuu"
         }
       ]
-    }
-  ],
-  "related": [
-    {
-      "kind": "hack",
-      "slug": "platanus-hack-26-cdmx"
     }
   ]
 }
