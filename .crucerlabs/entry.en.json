@@ -1,0 +1,125 @@
+{
+  "$schema": "https://crucerlabs.com/schema/v2/entry.json",
+  "inLanguage": "en",
+  "kind": "build",
+  "slug": "ikarus",
+  "name": "Ikarus",
+  "description": "An MCP gateway where indirect prompt injection isn't detected: it simply can't run.",
+  "date": "2026",
+  "category": "llm",
+  "keywords": [
+    "security"
+  ],
+  "image": "ikarus-portada.webp",
+  "badges": [
+    "1st AI Security · 2026"
+  ],
+  "related": [
+    {
+      "kind": "hack",
+      "slug": "platanus-hack-26-cdmx"
+    }
+  ],
+  "links": [
+    {
+      "label": "/github ↗",
+      "url": "https://github.com/SebasCrucer/platanus-hack-26-mx-team-2"
+    }
+  ],
+  "facts": [
+    {
+      "label": "result",
+      "value": "1st AI Security · Platanus Hack 26 CDMX"
+    },
+    {
+      "label": "built in",
+      "value": "36 hours"
+    },
+    {
+      "label": "based on",
+      "value": "CaMeL · Google DeepMind"
+    },
+    {
+      "label": "stack",
+      "value": "TypeScript · Python · React · MCP · Supabase"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "kicker": "01 // context",
+      "title": "Contain the injection, don't detect it",
+      "body": [
+        "With MCP, an agent connects to email, files, databases and other tools, and can act on the user's behalf. That exposes it to indirect prompt injection: instructions hidden in an email, a page or a document that the model reads and ends up obeying. OWASP ranks it first in its 2025 Top 10 risks for LLM applications.",
+        "Filtering malicious text is a losing race, because rephrasing the attack is enough. Ikarus takes the idea behind CaMeL, from Google DeepMind: separate the control flow from the data flow, so that what comes from outside never decides what the agent does. Even if the model is fooled, the injected instruction stays text and never becomes an action.",
+        "CaMeL is a research defense evaluated on the AgentDojo benchmark. Ikarus turns it into infrastructure: a gateway that plugs in as a single MCP between the LLM and the MCPs you already use, with a web interface to configure models and policies and to trace every piece of data. We built it in 36 hours at Platanus Hack 26 CDMX, and it won first place in the AI Security track."
+      ]
+    },
+    {
+      "type": "list",
+      "kicker": "02 // architecture",
+      "title": "How it works",
+      "items": [
+        {
+          "title": "Two separate models",
+          "body": "The planner writes the plan and never sees external data. The reader does see it, but has no tools."
+        },
+        {
+          "title": "Deterministic interpreter",
+          "body": "Runs the plan and tags each value by where it came from."
+        },
+        {
+          "title": "Blocked by rule",
+          "body": "An untrusted value can't reach a sensitive action."
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "kicker": "03 // flow",
+      "title": "From instruction to action",
+      "items": [
+        {
+          "title": "Prompt",
+          "body": "trusted input"
+        },
+        {
+          "title": "Planner",
+          "body": "writes the plan without seeing external data"
+        },
+        {
+          "title": "Interpreter",
+          "body": "tracks where each value came from"
+        },
+        {
+          "title": "MCP tools",
+          "body": "only receive allowed values"
+        }
+      ],
+      "numbered": true
+    },
+    {
+      "type": "people",
+      "kicker": "04 // who built it",
+      "title": "Team",
+      "people": [
+        {
+          "name": "Diego Cruz",
+          "handle": "SebasCrucer"
+        },
+        {
+          "name": "Luis Maldonado",
+          "handle": "sphnxmaldo"
+        },
+        {
+          "name": "Gabriel Gudiño",
+          "handle": "Gabriels114"
+        },
+        {
+          "name": "Arturo Cantú",
+          "handle": "Cantuuuu"
+        }
+      ]
+    }
+  ]
+}
